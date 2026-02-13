@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>On Scroll Masking</title>
+</head>
+
+<body>
+    <div class="container">
+        <video autoplay loop muted>
+            <source src="background.mp4?v=2" type="video/mp4">
+        </video>
+
+        <div class="mask">
+            <h2> SCARLET </h2>
+        </div>
+    </div>
+
+
+    <audio id="bg-music" loop>
+        <source src="soundtrack.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        // Audio Autoplay Handling
+        document.addEventListener('click', function () {
+            var audio = document.getElementById("bg-music");
+            audio.play().catch(function (error) {
+                console.log("Audio play failed: " + error);
+            });
+        }, { once: true }); // Only run once on first click
+
+
+
+        // Ensure the video and text start in the correct state
+        gsap.set("h2", { z: 0, opacity: 1, color: "black" });
+        gsap.set(".mask", { backgroundColor: "#fff", mixBlendMode: "screen" });
+
+        // Themes configuration
+        const themes = [
+            { bg: "#fff", text: "#000", mode: "screen", grain: false }, // White
+            { bg: "#300", text: "#e0e0e0", mode: "multiply", grain: true }, // Red Film (Dark Red for multiply)
+            { bg: "#1a1a1a", text: "#e0e0e0", mode: "multiply", grain: true }, // Black Grainy
+            { bg: "#2e022e", text: "#e0e0e0", mode: "multiply", grain: true }, // Violet Film (Dark Violet)
+            { bg: "#fff", text: "#000", mode: "screen", grain: false }  // Back to White
+        ];
+
+        let currentThemeIndex = 0;
+
+        function updateTheme() {
+            // Move to next theme
+            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+            const theme = themes[currentThemeIndex];
+
+            // Apply theme changes
+            const mask = document.querySelector(".mask");
+            const h2 = document.querySelector("h2");
+
+            // We change style directly for blend mode and colors
+            mask.style.mixBlendMode = theme.mode;
+            mask.style.backgroundColor = theme.bg;
+            h2.style.color = theme.text;
+
+            if (theme.grain) {
+                mask.classList.add("grainy");
+            } else {
+                mask.classList.remove("grainy");
+            }
+        }
+
+        let tl = gsap.timeline({
+            repeat: -1,
+            yoyo: true,
+            onRepeat: updateTheme, // Change color when cycle repeats (returns to start)
+            defaults: { ease: "power2.inOut", duration: 8 }
+        });
+
+        // Text Animation: Fly forward and fade slightly
+        tl.to("h2", {
+            z: 950,
+            opacity: 0.4,
+            textShadow: "0 0 40px rgba(0,0,0,0.6)",
+        }, 0);
+    </script>
+</body>
+
+</html>
